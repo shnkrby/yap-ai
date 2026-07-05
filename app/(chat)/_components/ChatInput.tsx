@@ -1,45 +1,28 @@
 "use client"
 
-import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { useRouter } from "next/navigation";
 
 interface ChatInputProps {
-  chatId?: string;
-  onSend?: (message: string) => Promise<void>;
+  input: string;
+  handleInputChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  handleSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+  isLoading: boolean;
 }
 
-export function ChatInput({ chatId, onSend }: ChatInputProps) {
-  const [input, setInput] = useState("");
-  const [isPending, setIsPending] = useState(false);
-
-  const handleSubmit = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (!input.trim() || isPending) return;
-
-    setIsPending(true);
-    const content = input;
-    setInput("");
-
-    if (onSend) {
-      await onSend(content);
-    }
-    
-    setIsPending(false);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+export function ChatInput({ input, handleInputChange, handleSubmit, isLoading }: ChatInputProps) {
+  const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      handleSubmit();
+      // We manually construct an event for handleSubmit
+      const formEvent = new Event('submit', { bubbles: true, cancelable: true }) as unknown as React.FormEvent<HTMLFormElement>;
+      handleSubmit(formEvent);
     }
   };
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-2 sm:px-6 md:py-6 relative">
-      {/* Decorative gradient blur behind input */}
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-white via-white to-transparent dark:from-slate-950 dark:via-slate-950 pointer-events-none" />
       
       <form
@@ -48,15 +31,15 @@ export function ChatInput({ chatId, onSend }: ChatInputProps) {
       >
         <Textarea
           value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
+          onChange={handleInputChange}
+          onKeyDown={onKeyDown}
           placeholder="Ask YAP anything..."
           className="min-h-[52px] w-full resize-none border-0 bg-transparent px-4 py-3.5 text-sm focus-visible:ring-0 text-slate-900 dark:text-slate-100 placeholder:text-slate-500"
           rows={1}
         />
         <Button
           type="submit"
-          disabled={!input.trim() || isPending}
+          disabled={!input.trim() || isLoading}
           size="icon"
           className="mb-1 mr-1 h-10 w-10 shrink-0 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-md transition-all hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
         >
