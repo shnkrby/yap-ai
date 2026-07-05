@@ -4,7 +4,8 @@ import { db } from "@/db"
 import { users } from "@/db/schema"
 import { eq } from "drizzle-orm"
 import bcrypt from "bcryptjs"
-import { signIn } from "@/auth"
+import { signIn, signOut } from "@/auth"
+import { AuthError } from "next-auth"
 
 export async function registerUser(formData: FormData) {
   const name = formData.get("name") as string;
@@ -48,8 +49,6 @@ export async function registerUser(formData: FormData) {
   }
 }
 
-import { AuthError } from "next-auth"
-
 export async function loginUser(formData: FormData) {
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
@@ -76,4 +75,8 @@ export async function loginUser(formData: FormData) {
     // Must re-throw error for Next.js redirects to work!
     throw error;
   }
+}
+
+export async function logoutUser() {
+  await signOut({ redirectTo: "/login" });
 }

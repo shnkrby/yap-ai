@@ -46,3 +46,18 @@ export async function getChatMessages(chatId: string) {
     .where(eq(messages.chatId, chatId))
     .orderBy(asc(messages.createdAt));
 }
+
+import { revalidatePath } from "next/cache";
+
+export async function deleteChat(chatId: string) {
+  const session = await auth();
+  if (!session?.user?.id) throw new Error("Unauthorized");
+
+  const [chat] = await db.select().from(chats).where(eq(chats.id, chatId)).limit(1);
+  if (!chat || chat.userId !== session.user.id) {
+    throw new Error("Chat not found or unauthorized");
+  }
+
+  await db.delete(chats).where(eq(chats.id, chatId));
+  revalidatePath("/", "layout");
+}

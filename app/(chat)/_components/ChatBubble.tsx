@@ -1,5 +1,7 @@
 import { Bot, User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 interface ChatBubbleProps {
   role: "user" | "assistant" | "system" | "tool";
@@ -24,7 +26,15 @@ export function ChatBubble({ role, content }: ChatBubbleProps) {
             : "bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/50 dark:border-slate-800/50 text-slate-800 dark:text-slate-200 rounded-tl-sm"
         )}
       >
-        <div className="whitespace-pre-wrap leading-relaxed">{content}</div>
+        {isUser ? (
+          <div className="whitespace-pre-wrap leading-relaxed">{content}</div>
+        ) : (
+          <div className="prose prose-sm dark:prose-invert max-w-none prose-p:leading-relaxed prose-pre:p-0 prose-a:text-sky-500 hover:prose-a:text-sky-600 break-words">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {content}
+            </ReactMarkdown>
+          </div>
+        )}
       </div>
       {isUser && (
         <div className="flex h-8 w-8 shrink-0 select-none items-center justify-center rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-inner">
