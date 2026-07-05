@@ -48,6 +48,8 @@ export async function registerUser(formData: FormData) {
   }
 }
 
+import { AuthError } from "next-auth"
+
 export async function loginUser(formData: FormData) {
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
@@ -63,9 +65,15 @@ export async function loginUser(formData: FormData) {
       redirectTo: "/chat"
     });
   } catch (error) {
-    if (error instanceof Error && error.message.includes("CredentialsSignin")) {
-      return { error: "Invalid email or password" };
+    if (error instanceof AuthError) {
+      switch (error.type) {
+        case "CredentialsSignin":
+          return { error: "Invalid email or password." }
+        default:
+          return { error: "Something went wrong." }
+      }
     }
+    // Must re-throw error for Next.js redirects to work!
     throw error;
   }
 }
