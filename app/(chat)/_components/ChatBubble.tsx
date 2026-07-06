@@ -2,6 +2,7 @@ import { Bot, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useState, useEffect } from "react";
 
 interface ChatBubbleProps {
   role: "user" | "assistant" | "system" | "tool";
@@ -10,6 +11,33 @@ interface ChatBubbleProps {
 
 export function ChatBubble({ role, content }: ChatBubbleProps) {
   const isUser = role === "user";
+  const [displayedContent, setDisplayedContent] = useState(isUser ? content : "");
+
+  useEffect(() => {
+    if (isUser) {
+      setDisplayedContent(content);
+      return;
+    }
+
+    const intervalId = setInterval(() => {
+      setDisplayedContent((prev) => {
+        if (prev === content) {
+          clearInterval(intervalId);
+          return prev;
+        }
+        if (prev.length > content.length) {
+          clearInterval(intervalId);
+          return content;
+        }
+        
+        const diff = content.length - prev.length;
+        const charsToAdd = Math.max(1, Math.ceil(diff / 5)); 
+        return content.slice(0, prev.length + charsToAdd);
+      });
+    }, 20);
+
+    return () => clearInterval(intervalId);
+  }, [content, isUser]);
 
   return (
     <div className={cn("flex w-full gap-4 p-4 md:p-6", isUser ? "justify-end" : "justify-start")}>
@@ -27,11 +55,11 @@ export function ChatBubble({ role, content }: ChatBubbleProps) {
         )}
       >
         {isUser ? (
-          <div className="whitespace-pre-wrap leading-relaxed">{content}</div>
+          <div className="whitespace-pre-wrap leading-relaxed">{displayedContent}</div>
         ) : (
           <div className="prose prose-sm dark:prose-invert max-w-none prose-p:leading-relaxed prose-pre:p-0 prose-a:text-sky-500 hover:prose-a:text-sky-600 break-words">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {content}
+              {displayedContent}
             </ReactMarkdown>
           </div>
         )}

@@ -22,7 +22,7 @@ export default function NewChatPage() {
     setIsPending(true);
     try {
       // Create chat with a title based on the first prompt
-      const newChat = await createChat(input.substring(0, 40) + "...");
+      const newChat = await createChat(input);
       
       // Store the prompt temporarily to trigger it on the next page
       sessionStorage.setItem(`initial_prompt_${newChat.id}`, input);

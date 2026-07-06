@@ -23,8 +23,8 @@ export async function ChatSidebar() {
   const chats = await getChats().catch(() => []); // Fallback to empty array on error
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
-      <SidebarHeader className="border-b border-slate-200 dark:border-slate-800">
+    <Sidebar collapsible="icon" className="border-r border-slate-200/50 dark:border-slate-800/50 bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl">
+      <SidebarHeader className="border-b border-slate-200/50 dark:border-slate-800/50 bg-transparent">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" className="hover:bg-transparent">
@@ -50,6 +50,17 @@ export async function ChatSidebar() {
                 <span>New Chat</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            
+            <SidebarMenuItem>
+              <SidebarMenuButton 
+                size="default" 
+                className="mt-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                render={<Link href="/settings/skills" />}
+              >
+                <Settings className="size-4" />
+                <span>Settings</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
 
@@ -63,7 +74,7 @@ export async function ChatSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+      <SidebarFooter className="border-t border-slate-200/50 dark:border-slate-800/50 bg-transparent">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton 

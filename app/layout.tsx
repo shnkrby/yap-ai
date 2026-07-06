@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 
+import { NextAuthProvider } from "@/components/session-provider";
+
 export const metadata: Metadata = {
   title: "YAP - AI Chatbot",
   description: "Yet Another Prompter - Your Personal AI Assistant",
@@ -21,7 +23,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <NextAuthProvider>
+            {children}
+          </NextAuthProvider>
         </ThemeProvider>
       </body>
     </html>

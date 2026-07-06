@@ -27,7 +27,7 @@ export function ChatList({ chats }: { chats: any[] }) {
 
   if (chats.length === 0) {
     return (
-      <p className="text-sm text-center text-slate-500 dark:text-slate-400 p-4">
+      <p className="text-sm text-center text-slate-500 dark:text-slate-400 p-4 group-data-[collapsible=icon]:hidden">
         No chats yet. Start one!
       </p>
     );
