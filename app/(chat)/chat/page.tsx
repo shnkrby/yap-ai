@@ -41,8 +41,8 @@ export default function NewChatPage() {
         <div className="flex flex-col items-center gap-6 max-w-lg text-center animate-in fade-in zoom-in duration-700">
           <div className="relative">
             <div className="absolute inset-0 rounded-full bg-sky-400/30 blur-2xl mix-blend-multiply dark:mix-blend-lighten" />
-            <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-xl shadow-sky-500/20">
-              <Bot size={40} />
+            <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-white border border-slate-200 shadow-xl overflow-hidden p-1">
+              <img src="/icon.png" alt="YAP" className="h-full w-full object-contain rounded-xl" />
             </div>
           </div>
           <div className="space-y-2">

@@ -92,8 +92,8 @@ export function ChatContainer({ chatId, initialMessages }: ChatContainerProps) {
 
           {isTyping && (
             <div className="flex w-full gap-4 p-4 md:p-6 justify-start">
-              <div className="flex h-8 w-8 shrink-0 select-none items-center justify-center rounded-lg bg-sky-500 text-white shadow-md shadow-sky-500/20">
-                <Bot size={20} />
+              <div className="flex h-8 w-8 shrink-0 select-none items-center justify-center rounded-lg bg-white border border-slate-200 shadow-sm overflow-hidden p-0.5">
+                <img src="/icon.png" alt="YAP" className="h-full w-full object-contain rounded-md" />
               </div>
               <div className="relative max-w-[85%] sm:max-w-[75%] rounded-2xl px-5 py-4 text-sm shadow-sm bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/50 dark:border-slate-800/50 rounded-tl-sm flex items-center gap-1.5 h-[52px]">
                 <div className="h-2 w-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.3s]" />

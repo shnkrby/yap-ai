@@ -13,8 +13,8 @@ export default function LoginPage() {
       </div>
       
       <Link href="/" className="absolute top-6 left-6 md:top-8 md:left-8 flex items-center gap-2 group">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500 text-white shadow-md shadow-sky-500/20 transition-transform group-hover:scale-110">
-          <Bot size={20} />
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 shadow-sm transition-transform group-hover:scale-110 overflow-hidden p-0.5">
+          <img src="/icon.png" alt="YAP" className="h-full w-full object-contain rounded-md" />
         </div>
         <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">YAP</span>
       </Link>

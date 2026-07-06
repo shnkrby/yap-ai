@@ -11,8 +11,8 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 w-full border-b border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl transition-all">
         <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500 dark:bg-sky-600 text-white shadow-md shadow-sky-500/20">
-              <Bot size={20} />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 shadow-sm overflow-hidden p-0.5">
+              <img src="/icon.png" alt="YAP" className="h-full w-full object-contain rounded-md" />
             </div>
             <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">YAP</span>
           </div>
@@ -125,8 +125,8 @@ export default function LandingPage() {
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-10">
         <div className="container mx-auto px-4 md:px-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-slate-900 dark:text-white">
-            <div className="flex h-6 w-6 items-center justify-center rounded bg-sky-500 text-white">
-              <Bot size={14} />
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-white border border-slate-200 overflow-hidden p-0.5">
+              <img src="/icon.png" alt="YAP" className="h-full w-full object-contain rounded-sm" />
             </div>
             <span className="font-bold tracking-tight">YAP AI</span>
             <span className="text-slate-500 font-normal ml-2">© {new Date().getFullYear()}</span>

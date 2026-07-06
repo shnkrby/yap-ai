@@ -28,8 +28,8 @@ export async function ChatSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" className="hover:bg-transparent">
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sky-500 text-sidebar-primary-foreground shadow-md shadow-sky-500/20">
-                <Bot className="size-5" />
+              <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 shadow-sm overflow-hidden p-0.5">
+                <img src="/icon.png" alt="YAP" className="size-full object-contain rounded-md" />
               </div>
               <span className="font-bold tracking-tight text-slate-900 dark:text-white text-xl">YAP</span>
             </SidebarMenuButton>

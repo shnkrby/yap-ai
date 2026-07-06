@@ -42,8 +42,8 @@ export function ChatBubble({ role, content }: ChatBubbleProps) {
   return (
     <div className={cn("flex w-full gap-4 p-4 md:p-6", isUser ? "justify-end" : "justify-start")}>
       {!isUser && (
-        <div className="flex h-8 w-8 shrink-0 select-none items-center justify-center rounded-lg bg-sky-500 text-white shadow-md shadow-sky-500/20">
-          <Bot size={20} />
+        <div className="flex h-8 w-8 shrink-0 select-none items-center justify-center rounded-lg bg-white border border-slate-200 shadow-sm overflow-hidden p-0.5">
+          <img src="/icon.png" alt="YAP" className="h-full w-full object-contain rounded-md" />
         </div>
       )}
       <div
