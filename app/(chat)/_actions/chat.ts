@@ -16,9 +16,18 @@ export async function getChats() {
     .orderBy(desc(chats.updatedAt));
 }
 
-export async function createChat(title: string = "New Chat") {
+import { createGoogleGenerativeAI } from "@ai-sdk/google"
+import { generateText } from "ai"
+
+const google = createGoogleGenerativeAI({
+  apiKey: process.env.GEMINI_API_KEY,
+});
+
+export async function createChat(prompt: string) {
   const session = await auth();
   if (!session?.user?.id) throw new Error("Unauthorized");
+
+  const title = prompt.substring(0, 40) + "...";
 
   const [newChat] = await db
     .insert(chats)
@@ -28,6 +37,7 @@ export async function createChat(title: string = "New Chat") {
     })
     .returning();
 
+  revalidatePath("/", "layout");
   return newChat;
 }
 
