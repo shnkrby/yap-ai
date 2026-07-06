@@ -17,6 +17,7 @@
     "@auth/drizzle-adapter": "^1.11.2",
     "@base-ui/react": "^1.6.0",
     "@libsql/client": "^0.17.4",
+    "@modelcontextprotocol/sdk": "^1.29.0",
     "ai": "^3.4.30",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
