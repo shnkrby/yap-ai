@@ -115,17 +115,10 @@ export const skills = sqliteTable('skills', {
   updatedAt: integer('updated_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
 });
 
-export const mcpConnections = sqliteTable('mcp_connections', {
-  id: text('id')
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
+export const mcpConfigs = sqliteTable('mcp_configs', {
   userId: text('user_id')
-    .notNull()
+    .primaryKey()
     .references(() => users.id, { onDelete: 'cascade' }),
-  name: text('name').notNull(),
-  serverUrl: text('server_url').notNull(),
-  apiKey: text('api_key'),
-  status: text('status', { enum: ['active', 'inactive', 'error'] }).default('inactive'),
-  createdAt: integer('created_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
+  configContent: text('config_content').notNull(),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
 });
