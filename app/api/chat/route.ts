@@ -1,4 +1,4 @@
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createGroq } from "@ai-sdk/groq";
 import { streamText, tool, jsonSchema, generateText } from "ai";
 import { z } from "zod";
 import { auth } from "@/auth";
@@ -18,8 +18,8 @@ import os from "os";
 
 const execAsync = promisify(exec);
 
-const google = createGoogleGenerativeAI({
-  apiKey: process.env.GEMINI_API_KEY,
+const groq = createGroq({
+  apiKey: process.env.GROQ_API_KEY,
 });
 
 // Allow streaming responses up to 30 seconds
@@ -219,7 +219,7 @@ export async function POST(req: Request) {
     });
 
     const streamOptions: any = {
-      model: google("gemini-2.5-flash"),
+      model: groq("llama-3.3-70b-versatile"),
       system: systemPrompt,
       messages: chatMessages,
       async onFinish({ text }: { text: string }) {

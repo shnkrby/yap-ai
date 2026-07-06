@@ -39,7 +39,7 @@ export function ChatInput({ input, handleInputChange, handleSubmit, isLoading }:
         />
         <Button
           type="submit"
-          disabled={!input.trim() || isLoading}
+          disabled={!(input || "").trim() || isLoading}
           size="icon"
           className="mb-1 mr-1 h-10 w-10 shrink-0 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-md transition-all hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
         >
