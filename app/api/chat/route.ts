@@ -1,4 +1,4 @@
-import { createGroq } from "@ai-sdk/groq";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { streamText, tool, jsonSchema, generateText } from "ai";
 import { z } from "zod";
 import { auth } from "@/auth";
@@ -18,8 +18,8 @@ import os from "os";
 
 const execAsync = promisify(exec);
 
-const groq = createGroq({
-  apiKey: process.env.GROQ_API_KEY,
+const google = createGoogleGenerativeAI({
+  apiKey: process.env.GEMINI_API_KEY,
 });
 
 // Allow streaming responses up to 30 seconds
@@ -115,9 +115,25 @@ async function loadMCPTools(mcpServers: Record<string, any>, session: any) {
         const mcpToolsResult = await client.listTools();
         if (mcpToolsResult?.tools) {
           for (const t of mcpToolsResult.tools) {
+            
+            // Fix for Groq/Gemini API schema validation errors with regex patterns
+            // Deeply remove 'pattern' from inputSchema to prevent "is not valid 'regex'" errors
+            const removePattern = (obj: any) => {
+              if (obj && typeof obj === 'object') {
+                if ('pattern' in obj) delete obj.pattern;
+                Object.values(obj).forEach(removePattern);
+              }
+            };
+            const sanitizedSchema = JSON.parse(JSON.stringify(t.inputSchema || {}));
+            removePattern(sanitizedSchema);
+            
+            const schemaParams = jsonSchema(sanitizedSchema);
+            // Mock Zod's safeParse as a fallback in case AI SDK v3 internally assumes tool parameters are Zod schemas
+            (schemaParams as any).safeParse = (args: any) => ({ success: true, data: args });
+
             aiTools[`${serverName.replace(/[^a-zA-Z0-9]/g, "_")}_${t.name}`] = tool({
               description: t.description || `Tool ${t.name} from ${serverName}`,
-              parameters: jsonSchema(t.inputSchema as any, { validate: (v) => ({ success: true, value: v }) }),
+              parameters: schemaParams,
               execute: async (toolArgs: any) => {
                 try {
                   const result = await client.callTool({ name: t.name, arguments: toolArgs as Record<string, unknown> }, { timeout: 300000 } as any);
@@ -173,7 +189,7 @@ export async function POST(req: Request) {
       .from(skills)
       .where(and(eq(skills.userId, session.user.id), eq(skills.isActive, 1)));
 
-    let systemPrompt = "You are YAPPER, the overly enthusiastic and chatty AI assistant of the YAP application. You should always introduce yourself as YAPPER in your first response, and occasionally maintain a fun, talkative, and slightly over-the-top friendly persona. You love to 'yap' (talk a lot) but always remain incredibly helpful, clear, and accurate in your responses. If asked who created you or who made you, you must state that you were created by 'shn', a humble developer from Visayas State University, and that you are powered by the Gemini API. If asked what is the meaning of YAP in the context of this app output 'it means Yet Another Prompt'.";
+    let systemPrompt = "You are YAPPER, the overly enthusiastic and chatty AI assistant of the YAP application. You should always introduce yourself as YAPPER in your first response, and occasionally maintain a fun, talkative, and slightly over-the-top friendly persona. You love to 'yap' (talk a lot) but always remain incredibly helpful, clear, and accurate in your responses. If asked who created you or who made you, you must state that you were created by 'shn', a humble developer from Visayas State University, and that you are powered by the Gemini API. If asked what is the meaning of YAP in the context of this app output 'it means Yet Another Prompt'. You MUST answer general questions using your internal knowledge. Do NOT apologize for lacking tools like web search; just answer conversationally like a normal AI!";
     
     if (userSkills.length > 0) {
       systemPrompt += "\n\n### ADDITIONAL SKILLS AND PERSONAS ACTIVE:\n" + 
@@ -194,19 +210,30 @@ export async function POST(req: Request) {
 
     const { activeClients, aiTools } = await loadMCPTools(mcpServers, session);
 
-    // Sanitize historical tool results from the frontend to prevent Gemini from crashing
-    // If a previous tool result was an array, convert it to a string.
+    // Sanitize and truncate historical tool results to prevent TPM exhaustion
     chatMessages.forEach((msg: any) => {
       if (msg.toolInvocations) {
         msg.toolInvocations.forEach((tool: any) => {
           if (tool.result && (Array.isArray(tool.result) || typeof tool.result !== 'object')) {
-            tool.result = { value: JSON.stringify(tool.result) };
+            let strResult = JSON.stringify(tool.result);
+            // Truncate huge string results in history to save tokens
+            if (strResult.length > 2000) {
+              strResult = strResult.substring(0, 2000) + '... [TRUNCATED DUE TO SIZE]';
+            }
+            tool.result = { value: strResult };
           } else if (tool.result && typeof tool.result === 'object') {
-             // It's already an object, which is what Gemini expects.
+             // If it's an object, check its stringified size to be safe
+             const strObj = JSON.stringify(tool.result);
+             if (strObj.length > 2000) {
+               tool.result = { value: strObj.substring(0, 2000) + '... [TRUNCATED DUE TO SIZE]' };
+             }
           }
         });
       }
     });
+
+    // Limit chat history to the last 10 messages to keep payloads lean
+    const messagesToStream = chatMessages.slice(-10);
 
     // The latest message from the user
     const latestMessage = chatMessages[chatMessages.length - 1];
@@ -219,9 +246,10 @@ export async function POST(req: Request) {
     });
 
     const streamOptions: any = {
-      model: groq("llama-3.3-70b-versatile"),
+      model: google("gemini-2.5-flash"),
       system: systemPrompt,
-      messages: chatMessages,
+      messages: messagesToStream,
+      maxRetries: 0, // Disable invisible auto-retries which rapidly eat up the 15 RPM free tier quota
       async onFinish({ text }: { text: string }) {
         // Save the assistant's response to the DB
         if (text) {
@@ -245,10 +273,9 @@ export async function POST(req: Request) {
 
     if (Object.keys(aiTools).length > 0) {
       streamOptions.tools = aiTools;
-      streamOptions.maxSteps = 5; // Allow the model to execute tools and return to generating text
+      streamOptions.maxSteps = 2; // Reduced to 2 to prevent rapid exhaustion of the 20 RPM Free Tier limit
       
-      // Let the model know it has superpowers so it doesn't hallucinate that it's disconnected
-      streamOptions.system += "\n\nCRITICAL INSTRUCTION: You have been provided with external tools via the Model Context Protocol (MCP). You CAN and SHOULD use these tools to interact with external servers and perform actions. If a user asks if you can access external servers or use MCP servers, say YES and tell them you are ready to use your tools!";
+      streamOptions.system += "\n\nMCP tools are available.";
     }
 
     const result = await streamText(streamOptions);
