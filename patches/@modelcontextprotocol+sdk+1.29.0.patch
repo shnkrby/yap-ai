@@ -1,8 +1,8 @@
 diff --git a/node_modules/@modelcontextprotocol/sdk/dist/cjs/server/zod-compat.js b/node_modules/@modelcontextprotocol/sdk/dist/cjs/server/zod-compat.js
-index 2e75c80..3add359 100644
+index 2e75c80..7022dff 100644
 --- a/node_modules/@modelcontextprotocol/sdk/dist/cjs/server/zod-compat.js
 +++ b/node_modules/@modelcontextprotocol/sdk/dist/cjs/server/zod-compat.js
-@@ -60,6 +60,9 @@ function objectFromShape(shape) {
+@@ -60,24 +60,40 @@ function objectFromShape(shape) {
  }
  // --- Unified parsing ---
  function safeParse(schema, data) {
@@ -12,8 +12,19 @@ index 2e75c80..3add359 100644
      if (isZ4Schema(schema)) {
          // Mini exposes top-level safeParse
          const result = z4mini.safeParse(schema, data);
-@@ -70,6 +73,9 @@ function safeParse(schema, data) {
-     return result;
+         return result;
+     }
+-    const v3Schema = schema;
+-    const result = v3Schema.safeParse(data);
+-    return result;
++    // Check if this is actually a Zod v3 schema (has _def property)
++    if (schema && schema._def && typeof schema.safeParse === 'function') {
++        const v3Schema = schema;
++        const result = v3Schema.safeParse(data);
++        return result;
++    }
++    // Fallback for non-Zod schemas (e.g. plain JSON Schema objects)
++    return { success: true, data: data };
  }
  async function safeParseAsync(schema, data) {
 +    if (typeof schema.safeParseAsync === 'function') {
@@ -22,11 +33,27 @@ index 2e75c80..3add359 100644
      if (isZ4Schema(schema)) {
          // Mini exposes top-level safeParseAsync
          const result = await z4mini.safeParseAsync(schema, data);
+         return result;
+     }
+-    const v3Schema = schema;
+-    const result = await v3Schema.safeParseAsync(data);
+-    return result;
++    // Check if this is actually a Zod v3 schema (has _def property)
++    if (schema && schema._def && typeof schema.safeParseAsync === 'function') {
++        const v3Schema = schema;
++        const result = await v3Schema.safeParseAsync(data);
++        return result;
++    }
++    // Fallback for non-Zod schemas (e.g. plain JSON Schema objects)
++    return { success: true, data: data };
+ }
+ // --- Shape extraction ---
+ function getObjectShape(schema) {
 diff --git a/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js b/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
-index be30a22..c0bbec3 100644
+index be30a22..91c1869 100644
 --- a/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
 +++ b/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
-@@ -25,6 +25,9 @@ export function objectFromShape(shape) {
+@@ -25,24 +25,40 @@ export function objectFromShape(shape) {
  }
  // --- Unified parsing ---
  export function safeParse(schema, data) {
@@ -36,8 +63,19 @@ index be30a22..c0bbec3 100644
      if (isZ4Schema(schema)) {
          // Mini exposes top-level safeParse
          const result = z4mini.safeParse(schema, data);
-@@ -35,6 +38,9 @@ export function safeParse(schema, data) {
-     return result;
+         return result;
+     }
+-    const v3Schema = schema;
+-    const result = v3Schema.safeParse(data);
+-    return result;
++    // Check if this is actually a Zod v3 schema (has _def property)
++    if (schema && schema._def && typeof schema.safeParse === 'function') {
++        const v3Schema = schema;
++        const result = v3Schema.safeParse(data);
++        return result;
++    }
++    // Fallback for non-Zod schemas (e.g. plain JSON Schema objects)
++    return { success: true, data: data };
  }
  export async function safeParseAsync(schema, data) {
 +    if (typeof schema.safeParseAsync === 'function') {
@@ -46,3 +84,19 @@ index be30a22..c0bbec3 100644
      if (isZ4Schema(schema)) {
          // Mini exposes top-level safeParseAsync
          const result = await z4mini.safeParseAsync(schema, data);
+         return result;
+     }
+-    const v3Schema = schema;
+-    const result = await v3Schema.safeParseAsync(data);
+-    return result;
++    // Check if this is actually a Zod v3 schema (has _def property)
++    if (schema && schema._def && typeof schema.safeParseAsync === 'function') {
++        const v3Schema = schema;
++        const result = await v3Schema.safeParseAsync(data);
++        return result;
++    }
++    // Fallback for non-Zod schemas (e.g. plain JSON Schema objects)
++    return { success: true, data: data };
+ }
+ // --- Shape extraction ---
+ export function getObjectShape(schema) {
