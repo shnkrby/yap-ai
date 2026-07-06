@@ -23,15 +23,15 @@ export async function ChatSidebar() {
   const chats = await getChats().catch(() => []); // Fallback to empty array on error
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-slate-200/50 dark:border-slate-800/50 bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl">
-      <SidebarHeader className="border-b border-slate-200/50 dark:border-slate-800/50 bg-transparent">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+      <SidebarHeader className="border-b border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" className="hover:bg-transparent">
-              <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 shadow-sm overflow-hidden p-0.5">
+              <div className="flex aspect-square size-8 min-w-8 min-h-8 shrink-0 items-center justify-center rounded-lg bg-white border-2 border-white shadow-sm overflow-hidden p-0.5">
                 <img src="/icon.png" alt="YAP" className="size-full object-contain rounded-md" />
               </div>
-              <span className="font-bold tracking-tight text-slate-900 dark:text-white text-xl">YAP</span>
+              <span className="font-bold tracking-tight text-sidebar-foreground text-xl">YAP</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -54,7 +54,7 @@ export async function ChatSidebar() {
             <SidebarMenuItem>
               <SidebarMenuButton 
                 size="default" 
-                className="mt-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                className="mt-2 text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent"
                 render={<Link href="/settings/skills" />}
               >
                 <Settings className="size-4" />
@@ -74,7 +74,7 @@ export async function ChatSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-slate-200/50 dark:border-slate-800/50 bg-transparent">
+      <SidebarFooter className="border-t border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton 
@@ -86,15 +86,15 @@ export async function ChatSidebar() {
                 {session?.user?.name?.charAt(0)?.toUpperCase() || "U"}
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                <span className="truncate font-medium text-slate-900 dark:text-slate-100">
+                <span className="truncate font-medium text-sidebar-foreground">
                   {session?.user?.name}
                 </span>
-                <span className="truncate text-xs text-slate-500 dark:text-slate-400">
+                <span className="truncate text-xs text-sidebar-foreground/70">
                   {session?.user?.email}
                 </span>
               </div>
               <form action={logoutUser} className="group-data-[collapsible=icon]:hidden">
-                <button type="submit" className="text-slate-500 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 p-1.5 rounded-md transition-colors">
+                <button type="submit" className="text-sidebar-foreground/70 hover:text-destructive hover:bg-destructive/10 p-1.5 rounded-md transition-colors">
                   <LogOut className="size-4" />
                 </button>
               </form>

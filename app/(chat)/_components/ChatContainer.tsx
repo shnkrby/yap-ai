@@ -73,7 +73,7 @@ export function ChatContainer({ chatId, initialMessages }: ChatContainerProps) {
                   The AI encountered an error while processing your request.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="text-sm text-slate-700 dark:text-slate-300 max-h-40 overflow-y-auto">
+              <CardContent className="text-sm text-slate-700 dark:text-slate-300 max-h-40 overflow-y-auto scroll-blur">
                 <p className="font-mono bg-white/50 dark:bg-black/20 p-2 rounded-md break-words whitespace-pre-wrap">
                   {error?.message || "Unknown error occurred"}
                 </p>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { RefreshCw, Save, CheckCircle2, AlertCircle, Plus, Trash2, ChevronRight, ChevronDown, ExternalLink } from "lucide-react";
+import { RefreshCw, Save, CheckCircle2, AlertCircle, Plus, Trash2, ChevronRight, ChevronDown, ExternalLink, Server } from "lucide-react";
 import { signIn, useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -150,22 +150,22 @@ export default function MCPClient({ initialConfig }: { initialConfig: string }) 
 
       {/* Installed MCP Servers Header */}
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-slate-900 dark:text-white">Installed MCP Servers</h3>
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Installed MCP Servers</h3>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border-transparent text-slate-700 dark:text-slate-300 h-8 rounded-lg text-xs" onClick={() => setIsConfigModalOpen(true)}>
-            <Plus className="size-3 mr-1.5" /> Add MCP
+          <Button size="sm" onClick={() => setIsConfigModalOpen(true)} className="bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-md shadow-sky-500/20 border-0 h-8 rounded-lg text-xs font-medium transition-all">
+            <Plus className="size-3 mr-1.5" /> Add Server
           </Button>
-          <Button variant="outline" size="sm" onClick={() => window.location.reload()} className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border-transparent text-slate-700 dark:text-slate-300 h-8 rounded-lg text-xs">
-            <RefreshCw className="size-3 mr-1.5" /> Refresh
+          <Button variant="outline" size="sm" onClick={() => window.location.reload()} className="bg-white/50 hover:bg-white dark:bg-slate-900/50 dark:hover:bg-slate-800 border-slate-200/50 dark:border-slate-700 text-slate-700 dark:text-slate-300 h-8 rounded-lg text-xs backdrop-blur-sm transition-all shadow-sm">
+            <RefreshCw className="size-3 mr-1.5" /> Refresh Status
           </Button>
-          <Button variant="outline" size="sm" onClick={() => setIsConfigModalOpen(true)} className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border-transparent text-slate-700 dark:text-slate-300 h-8 rounded-lg text-xs">
-            Open MCP Config
+          <Button variant="outline" size="sm" onClick={() => setIsConfigModalOpen(true)} className="bg-white/50 hover:bg-white dark:bg-slate-900/50 dark:hover:bg-slate-800 border-slate-200/50 dark:border-slate-700 text-slate-700 dark:text-slate-300 h-8 rounded-lg text-xs backdrop-blur-sm transition-all shadow-sm">
+            Raw Config
           </Button>
         </div>
       </div>
 
       {/* Installed MCP Servers List */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+      <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl rounded-2xl border border-slate-200/50 dark:border-slate-800/50 overflow-hidden shadow-lg shadow-sky-500/5">
         {servers.length === 0 ? (
           <div className="p-8 text-center text-sm text-slate-500">
             No MCP servers installed. Open config to add one.
@@ -173,21 +173,37 @@ export default function MCPClient({ initialConfig }: { initialConfig: string }) 
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {servers.map((server) => (
-              <div key={server.name} className="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+              <div key={server.name} className="group relative p-5 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-all duration-300">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 border border-slate-200/50 dark:border-slate-700/50 shadow-sm">
+                      <Server className="size-5 text-sky-500 dark:text-sky-400" />
+                    </div>
                     <button 
                       onClick={() => toggleExpand(server.name)}
-                      className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition-colors"
+                      className="flex flex-col items-start text-left"
                     >
-                      {server.name}
-                      <div className={cn(
-                        "h-1.5 w-1.5 rounded-full", 
-                        server.disabled ? "bg-slate-300 dark:bg-slate-600" 
-                        : connectionStatuses[server.name] === "error" ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]"
-                        : connectionStatuses[server.name] === "connected" ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"
-                        : "bg-yellow-500 shadow-[0_0_8px_rgba(234,179,8,0.6)] animate-pulse"
-                      )} />
+                      <div className="flex items-center gap-2">
+                        <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors capitalize">
+                          {server.name}
+                        </span>
+                        <div className={cn(
+                          "flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium border",
+                          server.disabled ? "bg-slate-100 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 text-slate-500" 
+                          : connectionStatuses[server.name] === "error" ? "bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400"
+                          : connectionStatuses[server.name] === "connected" ? "bg-green-50 dark:bg-green-500/10 border-green-200 dark:border-green-500/20 text-green-600 dark:text-green-400"
+                          : "bg-yellow-50 dark:bg-yellow-500/10 border-yellow-200 dark:border-yellow-500/20 text-yellow-600 dark:text-yellow-400"
+                        )}>
+                          <div className={cn(
+                            "h-1.5 w-1.5 rounded-full", 
+                            server.disabled ? "bg-slate-400" 
+                            : connectionStatuses[server.name] === "error" ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]"
+                            : connectionStatuses[server.name] === "connected" ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"
+                            : "bg-yellow-500 shadow-[0_0_8px_rgba(234,179,8,0.6)] animate-pulse"
+                          )} />
+                          {server.disabled ? "Disabled" : connectionStatuses[server.name] === "error" ? "Error" : connectionStatuses[server.name] === "connected" ? "Connected" : "Connecting..."}
+                        </div>
+                      </div>
                     </button>
                   </div>
 
@@ -250,12 +266,13 @@ export default function MCPClient({ initialConfig }: { initialConfig: string }) 
                       
                       <div className="space-y-1">
                         <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Available Tools</p>
-                        {server.tools.map((tool: string) => (
-                          <div key={tool} className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-                            <div className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
-                            <span className="font-mono">{tool}</span>
-                          </div>
-                        ))}
+                        <div className="flex flex-wrap gap-2">
+                          {server.tools.map((tool: string) => (
+                            <span key={tool} className="inline-flex items-center rounded-md bg-sky-50 dark:bg-sky-500/10 px-2 py-1 text-[11px] font-mono font-medium text-sky-700 dark:text-sky-400 ring-1 ring-inset ring-sky-700/10 dark:ring-sky-400/20 transition-all hover:bg-sky-100 dark:hover:bg-sky-500/20">
+                              {tool}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   )}
@@ -268,22 +285,30 @@ export default function MCPClient({ initialConfig }: { initialConfig: string }) 
 
       {/* Raw Config Editor Modal */}
       <Dialog open={isConfigModalOpen} onOpenChange={setIsConfigModalOpen}>
-        <DialogContent className="sm:max-w-3xl bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-200 shadow-2xl p-0 gap-0 overflow-hidden">
-          <DialogHeader className="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 flex flex-row items-center justify-between">
-            <DialogTitle className="text-sm font-medium text-slate-700 dark:text-slate-300">Edit mcp_config.json</DialogTitle>
+        <DialogContent className="sm:max-w-4xl bg-white/95 dark:bg-slate-950/95 backdrop-blur-2xl border-slate-200/50 dark:border-slate-800/50 text-slate-900 dark:text-slate-200 shadow-[0_0_50px_-12px_rgba(0,0,0,0.2)] p-0 gap-0 overflow-hidden rounded-2xl">
+          <DialogHeader className="px-6 py-4 border-b border-slate-200/50 dark:border-slate-800/50 bg-white/50 dark:bg-slate-900/50 flex flex-row items-center justify-between backdrop-blur-sm">
             <div className="flex items-center gap-3">
-              {saveStatus === "success" && <span className="text-xs text-green-600 dark:text-green-400 flex items-center"><CheckCircle2 className="size-3 mr-1" /> Saved</span>}
-              {saveStatus === "error" && <span className="text-xs text-red-600 dark:text-red-400 flex items-center"><AlertCircle className="size-3 mr-1" /> Error</span>}
-              <Button size="sm" onClick={handleManualSave} disabled={isSaving} className="bg-sky-500 hover:bg-sky-600 text-white h-7 text-xs">
-                <Save className="size-3 mr-1.5" /> Save Config
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 dark:bg-sky-500/10 border border-sky-100 dark:border-sky-500/20">
+                <Server className="size-4 text-sky-500" />
+              </div>
+              <div>
+                <DialogTitle className="text-base font-semibold text-slate-900 dark:text-white">Raw Configuration</DialogTitle>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">mcp_config.json</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 pr-8">
+              {saveStatus === "success" && <span className="text-xs text-green-600 dark:text-green-400 flex items-center bg-green-50 dark:bg-green-500/10 px-2 py-1 rounded-full"><CheckCircle2 className="size-3 mr-1" /> Saved successfully</span>}
+              {saveStatus === "error" && <span className="text-xs text-red-600 dark:text-red-400 flex items-center bg-red-50 dark:bg-red-500/10 px-2 py-1 rounded-full"><AlertCircle className="size-3 mr-1" /> Error</span>}
+              <Button size="sm" onClick={handleManualSave} disabled={isSaving} className="bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-md shadow-sky-500/20 border-0 h-9 rounded-lg px-4 text-xs font-medium transition-all">
+                <Save className="size-3.5 mr-2" /> Save Configuration
               </Button>
             </div>
           </DialogHeader>
-          <div className="h-[500px] relative">
+          <div className="h-[550px] relative bg-[#f8fafc] dark:bg-[#09090b]">
             <Textarea 
               value={configText}
               onChange={(e) => setConfigText(e.target.value)}
-              className="w-full h-full font-mono text-sm p-4 resize-none border-0 focus-visible:ring-0 rounded-none bg-slate-50 dark:bg-[#0d0d0d] text-slate-800 dark:text-slate-300 leading-relaxed"
+              className="w-full h-full font-mono text-[13px] p-6 resize-none border-0 focus-visible:ring-0 rounded-none bg-transparent text-slate-800 dark:text-slate-300 leading-relaxed outline-none shadow-inner"
               spellCheck={false}
               placeholder={`{\n  "mcpServers": {}\n}`}
             />
