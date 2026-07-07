@@ -3,7 +3,7 @@ import SkillsClient from "./SkillsClient";
 
 export default async function SkillsPage() {
   const skills = await getSkills();
-  
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -17,3 +17,5 @@ export default async function SkillsPage() {
     </div>
   );
 }
+
+// Random
