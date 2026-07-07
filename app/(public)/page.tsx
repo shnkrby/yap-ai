@@ -44,10 +44,7 @@ export default function LandingPage() {
           <div className="container mx-auto px-4 md:px-6 text-center relative z-10">
             <div className="mx-auto max-w-4xl space-y-8 flex flex-col items-center">
               
-              <div className="inline-flex items-center rounded-full border border-sky-200 dark:border-sky-800/60 bg-sky-50/80 dark:bg-sky-900/20 px-4 py-1.5 text-sm font-medium text-sky-700 dark:text-sky-300 backdrop-blur-md shadow-sm transition-transform hover:scale-105 cursor-default">
-                <Sparkles size={16} className="mr-2 text-sky-500" />
-                Introducing Yet Another Prompter
-              </div>
+
               
               <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
                 The Next Generation <br className="hidden sm:block"/>
@@ -123,17 +120,8 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-10">
-        <div className="container mx-auto px-4 md:px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-slate-900 dark:text-white">
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-white border border-slate-200 overflow-hidden p-0.5">
-              <img src="/icon.png" alt="YAP" className="h-full w-full object-contain rounded-sm" />
-            </div>
-            <span className="font-bold tracking-tight">YAP AI</span>
-            <span className="text-slate-500 font-normal ml-2">© {new Date().getFullYear()}</span>
-          </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
-            Designed with Next.js, shadcn/ui & Tailwind CSS
-          </p>
+        <div className="container mx-auto px-4 md:px-6 flex flex-col items-center justify-center gap-4">
+          <span className="font-bold tracking-tight text-slate-900 dark:text-white">YAP 2026</span>
         </div>
       </footer>
     </div>
